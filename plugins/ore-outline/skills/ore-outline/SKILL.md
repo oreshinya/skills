@@ -16,7 +16,7 @@ description: Rewrites a document or conversation into an outline. Trigger when a
     - When information of different kinds falls under one parent, split it by kind under headings.
       - Word each heading to say the kind of information and what it applies to.
   - Steps to write the tree
-    - List the elements to convey, starting from the reader and purpose.
+    - List the elements to convey.
       - Take only the content from the material, and decide its order and grouping anew from the reader and purpose.
       - Change the material's wording only where it breaks the rules for the tree.
     - Group the elements and add a parent for each group.

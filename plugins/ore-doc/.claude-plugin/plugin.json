@@ -1,11 +1,12 @@
 {
   "name": "ore-doc",
-  "description": "Write, execute and edit plans as plain-text work procedures",
+  "description": "Write, execute and edit plans as work procedures with a checkbox on each step",
   "author": {
     "name": "oreshinya",
     "url": "https://github.com/oreshinya"
   },
   "homepage": "https://github.com/oreshinya/skills",
   "repository": "https://github.com/oreshinya/skills",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": ["ore-outline"]
 }

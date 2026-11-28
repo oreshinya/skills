@@ -1,6 +1,6 @@
 {
   "name": "ore-outline",
-  "description": "Rewrite a document or conversation into an outline whose parents summarize their children",
+  "description": "Rewrite a document or conversation into an outline",
   "author": {
     "name": "oreshinya",
     "url": "https://github.com/oreshinya"

@@ -3,73 +3,37 @@ name: ore-deps
 description: Updates the project's dependencies to the latest stable versions.
 ---
 
-## Planning phase
-
-1. Identify the language runtimes, package managers, outdated packages, and the versions specified in CI files.
-2. Review all changelogs and release notes, and check compatibility (including peer dependencies).
-3. Sort each package, and each dependency specific to CI files (actions, tools fetched inline, etc.), into one of the following.
-   - **Individual handling**: needs code or configuration changes.
-   - **Bulk update**: can be bumped as-is.
-   - **Skip**: cannot be updated because of a compatibility problem.
-4. Present the following information to the user, and move on to the execution phase only after getting their confirmation.
-   - Language runtimes: current version → new version, the update/skip decision, and the reason.
-   - Package managers: same as above.
-   - Individually handled packages: package name, current version → new version, and a summary of the required code changes.
-   - Bulk-updated packages: a list of package names and new versions.
-   - Skipped packages: package name and the reason for skipping.
-   - Individually handled CI items: item name, current version → new version, and a summary of the required configuration changes.
-   - Bulk-updated CI items: a list of item names and new versions.
-   - Skipped CI items: item name and the reason for skipping.
-
-## Execution phase
-
-### Language runtimes
-
-1. Find and update every file that specifies a version.
-2. Confirm that the build and tests pass.
-3. Commit separately. Example message: `Update Node.js to v22.0.0`
-
-### Package managers
-
-1. Update to the latest version.
-2. Confirm that the build and tests pass.
-3. Commit separately. Example message: `Update pnpm to v10.0.0`
-
-### Individually handled packages
-
-Do the following for one package at a time.
-
-1. Update it.
-2. Fix the code based on the changelog and release notes.
-3. Confirm that the build and tests pass.
-4. Commit separately. Example message: `Update foo to v3.0.0`
-
-### Bulk-updated packages
-
-1. Update all the remaining packages together.
-2. Confirm that the build and tests pass.
-3. Commit them together. Message: `Update dependencies`
-4. If the tests fail:
-   1. Identify the culprit package from the error. If you cannot, revert everything, then update and test one package at a time until you find it.
-   2. Revert everything.
-   3. Handle the culprit package as an individually handled package (update → fix → test → separate commit).
-   4. Update, test, and commit the remaining packages together again (if that fails, repeat recursively).
-
-### CI files
-
-Handle dependencies specific to CI files (actions, tools fetched inline, etc.). Runtime and package manager specifications inside CI files are handled as search targets of the `Language runtimes` and `Package managers` sections.
-
-Do not verify with a build or tests (CI verifies them).
-
-#### Individually handled CI items
-
-Do the following for one item at a time.
-
-1. Update the version in the CI file.
-2. Fix the configuration based on the changelog and release notes.
-3. Commit separately. Example message: `Update actions/setup-node to v5`
-
-#### Bulk-updated CI items
-
-1. Update all the remaining CI items together.
-2. Commit them together. Message: `Update CI dependencies`
+- Update the project's dependencies to the latest stable versions.
+  - Items in scope
+    - Language runtimes
+    - Package managers
+    - Packages
+    - Dependencies specific to CI files (actions, tools fetched inline, etc.)
+  - Plan the updates
+    - Choose each item's new version.
+      - Take the latest stable version published at least 7 days ago.
+        - For packages, wait at least as long as the package manager's own cooldown setting if that is longer.
+        - Make no exception for security fixes.
+      - For a loose specifier such as `@v5` or `22`, keep its granularity and judge by the first release it matches.
+    - Review all changelogs and release notes, and check compatibility.
+    - Decide how to handle each item.
+      - Language runtimes and package managers: update or skip.
+      - Packages and CI items: sort each into one of
+        - Individual handling: needs code or configuration changes.
+        - Bulk update: can be bumped as-is.
+        - Skip: cannot be updated because of a compatibility problem.
+    - Present the plan to the user, and start executing only after they confirm it.
+      - Show what the user needs to judge each item.
+  - Execute the plan
+    - Rules for every update
+      - Specify the planned version instead of letting a tool pick the latest.
+      - Confirm that the build and tests pass before each commit, except for CI items.
+      - Commit each item that is not bulk-updated separately, with a message like `Update <name> to v<version>` (e.g. `Update Node.js to v22.0.0`, `Update actions/setup-node to v5`).
+    - Steps, in order
+      - Update each language runtime in every file that specifies its version, including CI files.
+      - Update each package manager in every file that specifies its version, including CI files.
+      - Update each individually handled package, one at a time.
+      - Update all remaining packages together and commit them with the message `Update dependencies`.
+        - If the build or tests fail, move each culprit package to individual handling and retry the rest together.
+      - Update each individually handled CI item, one at a time.
+      - Update all remaining CI items together and commit them with the message `Update CI dependencies`.

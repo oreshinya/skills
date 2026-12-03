@@ -1,0 +1,14 @@
+name: review-bot
+on:
+  pull_request:
+    types: [opened, ready_for_review, reopened, unlabeled, synchronize]
+jobs:
+  review:
+    uses: oreshinya/skills/.github/workflows/ore-review-bot.yml@main
+    with:
+      reviewers: ""
+      language: en
+    secrets:
+      REVIEW_BOT_APP_PRIVATE_KEY: ${{ secrets.REVIEW_BOT_APP_PRIVATE_KEY }}
+      REVIEW_BOT_ANTHROPIC_API_KEY: ${{ secrets.REVIEW_BOT_ANTHROPIC_API_KEY }}
+      REVIEW_BOT_CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.REVIEW_BOT_CLAUDE_CODE_OAUTH_TOKEN }}

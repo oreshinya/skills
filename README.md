@@ -28,7 +28,9 @@ Each skill is its own plugin, so you can install only the ones you need.
 | `ore-parking-lot` | Parks a thought that's unrelated to what's currently being discussed and raises it later at a natural break | |
 | `ore-pr-patrol` | Reviews and triages PRs requesting your review in a GitHub org | |
 | `ore-pr-triage` | Judges whether a PR needs human review (`review:must`) or can skip it (`review:skip`) | |
+| `ore-review-bot` | Triages and reviews a PR as a GitHub App bot from GitHub Actions (set up with `ore-setup-review-bot`) | |
 | `ore-security-triage` | Fact-checks security review findings against the code and infrastructure, and sorts them by what a small team should do about them | |
+| `ore-setup-review-bot` | Sets up `ore-review-bot` for a repository, along with the org-wide GitHub App, secrets and variable it needs | |
 | `ore-setup-wt` | Configures Worktrunk for a repository so that several worktrees can run at once without colliding (depends on the `worktrunk` plugin) | |
 | `ore-skill-trim` | Trims a skill's body down to the instructions that change how an agent acts | |
 

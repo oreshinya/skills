@@ -1,0 +1,12 @@
+{
+  "name": "ore-review-bot",
+  "description": "Triage and review a PR as a GitHub App bot from GitHub Actions",
+  "author": {
+    "name": "oreshinya",
+    "url": "https://github.com/oreshinya"
+  },
+  "homepage": "https://github.com/oreshinya/skills",
+  "repository": "https://github.com/oreshinya/skills",
+  "license": "MIT",
+  "dependencies": ["ore-code-review", "ore-pr-triage"]
+}

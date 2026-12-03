@@ -1,0 +1,63 @@
+name: ore-review-bot
+on:
+  workflow_call:
+    inputs:
+      reviewers:
+        type: string
+      language:
+        type: string
+        required: true
+    secrets:
+      REVIEW_BOT_APP_PRIVATE_KEY:
+        required: true
+      REVIEW_BOT_ANTHROPIC_API_KEY:
+        required: false
+      REVIEW_BOT_CLAUDE_CODE_OAUTH_TOKEN:
+        required: false
+jobs:
+  review:
+    if: >-
+      github.event.pull_request.state == 'open' &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !contains(github.event.pull_request.labels.*.name, 'review:skip') &&
+      !contains(github.event.pull_request.labels.*.name, 'review:must') &&
+      (github.event.action != 'unlabeled' ||
+        (github.event.sender.type != 'Bot' &&
+          contains(fromJSON('["review:skip","review:must"]'), github.event.label.name)))
+    concurrency:
+      group: ore-review-bot-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.REVIEW_BOT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.REVIEW_BOT_APP_PRIVATE_KEY }}
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: anthropics/claude-code-action@v1
+        env:
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
+        with:
+          github_token: ${{ steps.app-token.outputs.token }}
+          anthropic_api_key: ${{ secrets.REVIEW_BOT_ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.REVIEW_BOT_CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: "*"
+          plugin_marketplaces: https://github.com/oreshinya/skills.git
+          plugins: ore-review-bot@oreshinya
+          claude_args: --model opus --effort high --allowedTools "Bash,Read,Grep,Glob,Agent,Skill,WebFetch,WebSearch"
+          prompt: >-
+            /ore-review-bot:ore-review-bot ${{ github.repository }}#${{ github.event.pull_request.number }}
+            --bot "${{ steps.app-token.outputs.app-slug }}[bot]"
+            --language "${{ inputs.language }}"
+            --reviewers "${{ inputs.reviewers }}"

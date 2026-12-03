@@ -1,0 +1,11 @@
+{
+  "name": "ore-setup-review-bot",
+  "description": "Set up ore-review-bot for a repository, along with the org-wide GitHub App, secrets and variable it needs",
+  "author": {
+    "name": "oreshinya",
+    "url": "https://github.com/oreshinya"
+  },
+  "homepage": "https://github.com/oreshinya/skills",
+  "repository": "https://github.com/oreshinya/skills",
+  "license": "MIT"
+}

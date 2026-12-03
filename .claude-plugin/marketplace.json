@@ -43,8 +43,16 @@
       "source": "./plugins/ore-pr-triage"
     },
     {
+      "name": "ore-review-bot",
+      "source": "./plugins/ore-review-bot"
+    },
+    {
       "name": "ore-security-triage",
       "source": "./plugins/ore-security-triage"
+    },
+    {
+      "name": "ore-setup-review-bot",
+      "source": "./plugins/ore-setup-review-bot"
     },
     {
       "name": "ore-setup-wt",

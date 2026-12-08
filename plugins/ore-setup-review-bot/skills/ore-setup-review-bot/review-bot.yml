@@ -2,12 +2,16 @@ name: review-bot
 on:
   pull_request:
     types: [opened, ready_for_review, reopened, unlabeled, synchronize]
+    branches-ignore: [<branches>]
 jobs:
   review:
-    uses: oreshinya/skills/.github/workflows/ore-review-bot.yml@main
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: oreshinya/skills/.github/workflows/ore-review-bot.yml@<commit>
     with:
-      reviewers: ""
-      language: en
+      reviewers: "<reviewers>"
+      language: "<language>"
     secrets:
       REVIEW_BOT_APP_PRIVATE_KEY: ${{ secrets.REVIEW_BOT_APP_PRIVATE_KEY }}
       REVIEW_BOT_ANTHROPIC_API_KEY: ${{ secrets.REVIEW_BOT_ANTHROPIC_API_KEY }}

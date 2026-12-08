@@ -17,13 +17,15 @@ disable-model-invocation: true
     - After the user saves it, delete the downloaded key with them.
   - The org secret `REVIEW_BOT_ANTHROPIC_API_KEY` or `REVIEW_BOT_CLAUDE_CODE_OAUTH_TOKEN`, whichever way the user wants Claude to authenticate
   - The visibility of the org's `REVIEW_BOT_` variable and secrets
+    - Skip this item if you use repository secrets and variables.
     - Make the variable visible to the repository.
     - Make the secrets visible only to the repositories that run the bot, adding the repository.
   - The App's installation on the org
     - Make it cover the repository, selecting only the repositories that run the bot.
   - `.github/workflows/review-bot.yml` in the repository
-    - Copy it from the file of the same name in this skill's directory.
-    - Ask the user for its inputs.
-      - The reviewers to request when a PR needs a human review: GitHub users or teams as `org/team`, space-separated, possibly none.
-      - The language the bot writes in.
+    - Copy it from the file of the same name in this skill's directory, filling in its placeholders.
+      - `<commit>`: the SHA of the latest commit on `oreshinya/skills` main.
+      - `<reviewers>`: the reviewers to request when a PR needs a human review, as GitHub users or teams as `org/team`, space-separated, possibly none. Ask the user.
+      - `<language>`: the language the bot writes in. Ask the user.
+      - `<branches>`: the PR base branches not to run the bot on, each double-quoted and comma-separated. Ask the user. If there are none, remove the `branches-ignore` line.
     - Open a PR that adds it to the repository.

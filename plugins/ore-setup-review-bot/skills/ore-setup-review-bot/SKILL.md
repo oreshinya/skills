@@ -24,7 +24,7 @@ disable-model-invocation: true
     - Make it cover the repository, selecting only the repositories that run the bot.
   - `.github/workflows/review-bot.yml` in the repository
     - Copy it from the file of the same name in this skill's directory, filling in its placeholders.
-      - `<commit>`: the SHA of the latest commit on `oreshinya/skills` main.
+      - `<ref>`: the SHA of the latest commit on `oreshinya/skills` main to pin the bot, or `main` to follow it. Ask the user.
       - `<reviewers>`: the reviewers to request when a PR needs a human review, as GitHub users or teams as `org/team`, space-separated, possibly none. Ask the user.
       - `<language>`: the language the bot writes in. Ask the user.
       - `<branches>`: the PR base branches not to run the bot on, each double-quoted and comma-separated. Ask the user. If there are none, remove the `branches-ignore` line.

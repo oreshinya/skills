@@ -30,4 +30,5 @@ disable-model-invocation: true
       - `<reviewers>`: the reviewers to request when a PR needs a human review, as GitHub users or teams as `org/team`, space-separated, possibly none. Ask the user.
       - `<language>`: the language the bot writes in. Ask the user.
       - `<branches>`: the PR base branches not to run the bot on, each double-quoted and comma-separated. Ask the user. If there are none, remove the `branches-ignore` line.
+    - Remove the line passing whichever authentication secret doesn't exist.
     - Open a PR that adds it to the repository.

@@ -2,17 +2,20 @@ name: ore-review-bot
 on:
   workflow_call:
     inputs:
+      app-client-id:
+        type: string
+        required: true
       reviewers:
         type: string
       language:
         type: string
         required: true
     secrets:
-      REVIEW_BOT_APP_PRIVATE_KEY:
+      app-private-key:
         required: true
-      ANTHROPIC_API_KEY:
+      anthropic-api-key:
         required: false
-      CLAUDE_CODE_OAUTH_TOKEN:
+      claude-code-oauth-token:
         required: false
 jobs:
   auth:
@@ -35,8 +38,8 @@ jobs:
       - id: app-token
         uses: actions/create-github-app-token@v3
         with:
-          client-id: ${{ vars.REVIEW_BOT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.REVIEW_BOT_APP_PRIVATE_KEY }}
+          client-id: ${{ inputs.app-client-id }}
+          private-key: ${{ secrets.app-private-key }}
           permission-pull-requests: read
   review:
     needs: auth
@@ -70,8 +73,8 @@ jobs:
         with:
           settings: ${{ runner.temp }}/skills/.github/workflows/ore-review-bot/settings.json
           github_token: ${{ github.token }}
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.anthropic-api-key }}
+          claude_code_oauth_token: ${{ secrets.claude-code-oauth-token }}
           allowed_bots: "*"
           plugin_marketplaces: ${{ runner.temp }}/skills
           plugins: ore-review-bot@oreshinya
@@ -94,8 +97,8 @@ jobs:
       - id: app-token
         uses: actions/create-github-app-token@v3
         with:
-          client-id: ${{ vars.REVIEW_BOT_APP_CLIENT_ID }}
-          private-key: ${{ secrets.REVIEW_BOT_APP_PRIVATE_KEY }}
+          client-id: ${{ inputs.app-client-id }}
+          private-key: ${{ secrets.app-private-key }}
           permission-contents: write
           permission-pull-requests: write
       - name: Fetch this workflow's repository at its commit

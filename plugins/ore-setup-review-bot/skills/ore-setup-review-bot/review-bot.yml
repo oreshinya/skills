@@ -10,9 +10,10 @@ jobs:
       pull-requests: read
     uses: oreshinya/skills/.github/workflows/ore-review-bot.yml@<ref>
     with:
+      app-client-id: ${{ vars.REVIEW_BOT_APP_CLIENT_ID }}
       reviewers: "<reviewers>"
       language: "<language>"
     secrets:
-      REVIEW_BOT_APP_PRIVATE_KEY: ${{ secrets.REVIEW_BOT_APP_PRIVATE_KEY }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      app-private-key: ${{ secrets.REVIEW_BOT_APP_PRIVATE_KEY }}
+      anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+      claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

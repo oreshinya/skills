@@ -10,9 +10,9 @@ on:
     secrets:
       REVIEW_BOT_APP_PRIVATE_KEY:
         required: true
-      REVIEW_BOT_ANTHROPIC_API_KEY:
+      ANTHROPIC_API_KEY:
         required: false
-      REVIEW_BOT_CLAUDE_CODE_OAUTH_TOKEN:
+      CLAUDE_CODE_OAUTH_TOKEN:
         required: false
 jobs:
   auth:
@@ -70,8 +70,8 @@ jobs:
         with:
           settings: ${{ runner.temp }}/skills/.github/workflows/ore-review-bot/settings.json
           github_token: ${{ github.token }}
-          anthropic_api_key: ${{ secrets.REVIEW_BOT_ANTHROPIC_API_KEY }}
-          claude_code_oauth_token: ${{ secrets.REVIEW_BOT_CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           allowed_bots: "*"
           plugin_marketplaces: ${{ runner.temp }}/skills
           plugins: ore-review-bot@oreshinya

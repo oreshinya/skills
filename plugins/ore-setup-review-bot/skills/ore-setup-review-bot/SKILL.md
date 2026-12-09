@@ -15,11 +15,11 @@ disable-model-invocation: true
   - The org secret `REVIEW_BOT_APP_PRIVATE_KEY`
     - Set it to the App's private key.
     - After the user saves it, delete the downloaded key with them.
-  - The org secret `REVIEW_BOT_ANTHROPIC_API_KEY` or `REVIEW_BOT_CLAUDE_CODE_OAUTH_TOKEN`, whichever way the user wants Claude to authenticate
-  - The visibility of the org's `REVIEW_BOT_` variable and secrets
+  - The org secret `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`, whichever way the user wants Claude to authenticate
+  - The visibility of the org variable and secrets above
     - Skip this item if you use repository secrets and variables.
     - Make the variable visible to the repository.
-    - Make the secrets visible only to the repositories that run the bot, adding the repository.
+    - Make the secrets visible only to the repositories that use them, adding the repository.
   - The App's installation on the org
     - Make it cover the repository, selecting only the repositories that run the bot.
   - `.github/workflows/review-bot.yml` in the repository

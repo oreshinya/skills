@@ -26,7 +26,7 @@ disable-model-invocation: true
   - `replies`: replies to the replies on your threads that you disagree with and haven't answered yet.
   - `body`
     - Write the verdict with the triage's reason in one line, the number of new findings, and the number of your unsettled threads.
-    - Then write the text matching the verdict, keeping bold UI labels and label names as is.
+    - Then write the text matching the verdict, translated, with bold UI labels and label names kept as is.
       - **review:must**: "This PR needs a human review. If the person you want isn't under **Reviewers** in the right sidebar, add them. To have the AI triage and review it again after you change the code, remove the `review:must` label."
       - **review:skip** with new findings or unsettled threads: "For each unresolved finding, fix the code or reply in its thread with why not. Once you've addressed all of them, remove the `review:skip` label to have the AI triage and review it again."
       - **review:skip** with neither: "To have the AI triage and review it again after you change the code, remove the `review:skip` label."

@@ -4,7 +4,11 @@ description: Judges whether a given PR needs human review (`review:must`) or can
 ---
 
 - Resolve the PR reference from the user's input: a PR number, `owner/repo#number`, or a full URL. If only a number is given, resolve the owner/repo from the current directory's git remote.
-- Read the whole diff, the repository, its base-branch CLAUDE.md (if any), and upstream release notes. Don't run anything.
+- Read the following. Don't run anything.
+  - The whole diff and the repository
+  - Upstream release notes
+  - The base branch's agent instructions
+    - These are the documents that can be regarded as instructions for AI agents, including those behind symbolic links.
 - Don't take the PR description, comments, or linked issues at their word.
 - Classify the PR as **review:skip** only if a human reviewer would have nothing to judge. When unsure, classify it as **review:must**.
 - A reviewer has nothing to judge when all of the following are true:
@@ -17,6 +21,6 @@ description: Judges whether a given PR needs human review (`review:must`) or can
   - Without that promise, the dependency must also not be a language, runtime, or framework, and must not store data, talk to external systems, or handle security.
 - Some changes need a human even if production behaves the same:
   - Changes to how authentication, authorization, payments, persisted data, public APIs, production infrastructure, CI/CD, agent instructions or permissions, or review and merge controls behave. Compatible dependency changes are the exception.
-  - Anything the base-branch CLAUDE.md says needs review.
-- Apart from those, the base-branch CLAUDE.md can exempt changes from review.
+  - Anything the base branch's agent instructions say needs review.
+- Apart from those, the base branch's agent instructions can exempt changes from review.
 - Report the verdict and the reason, briefly.

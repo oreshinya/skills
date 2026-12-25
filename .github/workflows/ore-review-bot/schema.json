@@ -1,7 +1,7 @@
 {
   "type": "object",
   "additionalProperties": false,
-  "required": ["verdict", "body", "comments", "replies", "resolveIds", "unresolveIds", "unsettledIds", "dismissMessage"],
+  "required": ["verdict", "body", "comments", "threads", "dismissMessage"],
   "properties": {
     "verdict": { "type": "string", "enum": ["review:skip", "review:must"] },
     "body": { "type": "string" },
@@ -18,21 +18,19 @@
         }
       }
     },
-    "replies": {
+    "threads": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["threadId", "body"],
+        "required": ["id", "settled", "reply"],
         "properties": {
-          "threadId": { "type": "string" },
-          "body": { "type": "string" }
+          "id": { "type": "string" },
+          "settled": { "type": "boolean" },
+          "reply": { "type": "string" }
         }
       }
     },
-    "resolveIds": { "type": "array", "items": { "type": "string" } },
-    "unresolveIds": { "type": "array", "items": { "type": "string" } },
-    "unsettledIds": { "type": "array", "items": { "type": "string" } },
     "dismissMessage": { "type": "string" }
   }
 }

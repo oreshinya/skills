@@ -19,30 +19,28 @@ export default async ({ github, context, core }) => {
     return;
   }
 
-  const { verdict, body, comments, replies, resolveIds, unresolveIds, unsettledIds, dismissMessage } = JSON.parse(process.env.RESULT);
+  const { verdict, body, comments, threads, dismissMessage } = JSON.parse(process.env.RESULT);
   if (!LABELS.includes(verdict)) throw new Error(`Unknown verdict: ${verdict}`);
-
-  const threadIds = [...new Set([...replies.map((r) => r.threadId), ...resolveIds, ...unresolveIds])];
-  await assertOwnThreads(github, threadIds, pr.node_id, APP_SLUG);
 
   const reviews = await github.paginate(github.rest.pulls.listReviews, pull);
   const botReviews = reviews.filter((r) => r.user?.login === `${APP_SLUG}[bot]`);
   await deletePendingReview(github, pull, botReviews);
 
+  const ownThreads = (await listOwnThreads(github, pull, APP_SLUG)).map(({ id, isResolved }) => {
+    const reported = threads.filter((t) => t.id === id);
+    if (reported.length !== 1) throw new Error('Claude did not report every thread of this bot on this PR exactly once.');
+    return { ...reported[0], isResolved };
+  });
+
   const review = await createPendingReview(github, pull, sha, comments);
-  for (const reply of replies) {
-    await replyToThread(github, review.node_id, reply.threadId, reply.body);
-  }
-  for (const threadId of resolveIds) {
-    await resolveThread(github, threadId);
-  }
-  for (const threadId of unresolveIds) {
-    await unresolveThread(github, threadId);
+  for (const { id, isResolved, settled, reply } of ownThreads) {
+    if (reply) await replyToThread(github, review.node_id, id, reply);
+    if (settled !== isResolved) await setThreadResolved(github, id, settled);
   }
   if (verdict === 'review:must') {
     await dismissPreviousVerdict(github, pull, botReviews, dismissMessage);
   }
-  await submitReview(github, pull, review.id, body, reviewEvent(verdict, comments, unsettledIds));
+  await submitReview(github, pull, review.id, body, reviewEvent(verdict, comments, ownThreads));
 
   await setVerdictLabel(github, issue, verdict);
 
@@ -69,20 +67,27 @@ Claude hit its usage limit, so this PR was not reviewed. The limit resets at ${r
   await github.rest.issues.createComment({ ...issue, body });
 }
 
-async function assertOwnThreads(github, threadIds, prId, appSlug) {
-  for (let i = 0; i < threadIds.length; i += 100) {
-    const { nodes } = await github.graphql(
-      `query($ids: [ID!]!) {
-        nodes(ids: $ids) {
-          ... on PullRequestReviewThread { pullRequest { id } comments(first: 1) { nodes { author { login } } } }
+async function listOwnThreads(github, pull, appSlug) {
+  const threads = [];
+  let page;
+  do {
+    const { repository } = await github.graphql(
+      `query($owner: String!, $repo: String!, $pull_number: Int!, $after: String) {
+        repository(owner: $owner, name: $repo) {
+          pullRequest(number: $pull_number) {
+            reviewThreads(first: 100, after: $after) {
+              nodes { id isResolved comments(first: 1) { nodes { author { login } } } }
+              pageInfo { hasNextPage endCursor }
+            }
+          }
         }
       }`,
-      { ids: threadIds.slice(i, i + 100) },
+      { ...pull, after: page?.pageInfo.endCursor },
     );
-    if (nodes.some((t) => t.pullRequest?.id !== prId || t.comments.nodes[0]?.author?.login !== appSlug)) {
-      throw new Error('Claude returned a thread that is not this bot\'s thread on this PR.');
-    }
-  }
+    page = repository.pullRequest.reviewThreads;
+    threads.push(...page.nodes);
+  } while (page.pageInfo.hasNextPage);
+  return threads.filter((t) => t.comments.nodes[0]?.author?.login === appSlug);
 }
 
 async function deletePendingReview(github, pull, botReviews) {
@@ -110,16 +115,10 @@ async function replyToThread(github, reviewId, threadId, body) {
   );
 }
 
-async function resolveThread(github, threadId) {
+async function setThreadResolved(github, threadId, resolved) {
+  const mutation = resolved ? 'resolveReviewThread' : 'unresolveReviewThread';
   await github.graphql(
-    'mutation($threadId: ID!) { resolveReviewThread(input: {threadId: $threadId}) { thread { id } } }',
-    { threadId },
-  );
-}
-
-async function unresolveThread(github, threadId) {
-  await github.graphql(
-    'mutation($threadId: ID!) { unresolveReviewThread(input: {threadId: $threadId}) { thread { id } } }',
+    `mutation($threadId: ID!) { ${mutation}(input: {threadId: $threadId}) { thread { id } } }`,
     { threadId },
   );
 }
@@ -136,9 +135,9 @@ async function dismissPreviousVerdict(github, pull, botReviews, message) {
   }
 }
 
-function reviewEvent(verdict, comments, unsettledIds) {
+function reviewEvent(verdict, comments, ownThreads) {
   if (verdict === 'review:must') return 'COMMENT';
-  return comments.length === 0 && unsettledIds.length === 0 ? 'APPROVE' : 'REQUEST_CHANGES';
+  return comments.length === 0 && ownThreads.every((t) => t.settled) ? 'APPROVE' : 'REQUEST_CHANGES';
 }
 
 async function submitReview(github, pull, reviewId, body, event) {

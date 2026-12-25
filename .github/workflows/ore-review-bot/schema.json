@@ -13,7 +13,7 @@
         "required": ["path", "line", "body"],
         "properties": {
           "path": { "type": "string" },
-          "line": { "type": "integer" },
+          "line": { "type": ["integer", "null"] },
           "body": { "type": "string" }
         }
       }

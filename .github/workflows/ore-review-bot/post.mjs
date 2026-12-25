@@ -32,7 +32,10 @@ export default async ({ github, context, core }) => {
     return { ...reported[0], isResolved };
   });
 
-  const review = await createPendingReview(github, pull, sha, comments);
+  const review = await createPendingReview(github, pull, sha, comments.filter((c) => c.line !== null));
+  for (const comment of comments.filter((c) => c.line === null)) {
+    await commentOnFile(github, review.node_id, comment);
+  }
   for (const { id, isResolved, settled, reply } of ownThreads) {
     if (reply) await replyToThread(github, review.node_id, id, reply);
     if (settled !== isResolved) await setThreadResolved(github, id, settled);
@@ -104,6 +107,16 @@ async function createPendingReview(github, pull, sha, comments) {
     comments: comments.map(({ path, line, body }) => ({ path, line, side: 'RIGHT', body })),
   });
   return review;
+}
+
+async function commentOnFile(github, reviewId, { path, body }) {
+  const { addPullRequestReviewThread } = await github.graphql(
+    `mutation($reviewId: ID!, $path: String!, $body: String!) {
+      addPullRequestReviewThread(input: {pullRequestReviewId: $reviewId, path: $path, body: $body, subjectType: FILE}) { thread { id } }
+    }`,
+    { reviewId, path, body },
+  );
+  if (!addPullRequestReviewThread.thread) throw new Error(`GitHub did not accept a comment on ${path}.`);
 }
 
 async function replyToThread(github, reviewId, threadId, body) {

@@ -23,7 +23,8 @@ disable-model-invocation: true
     - `settled`: whether the thread is settled.
     - `reply`: your reply, if you disagree with a reply on the thread and haven't answered it yet. Otherwise an empty string.
   - `comments`: new findings (ones not in your threads), each on its line of the head commit.
-    - For a line outside the diff, use the most related line in the diff and name the actual location.
+    - For a line outside the diff, use the most related line or file in the diff and name the actual location.
+    - For a file with no head-commit lines in the diff, such as an image or a deleted file, set `line` to null.
   - `body`
     - Write the verdict with the triage's reason in one line, the number of new findings, and the number of your unsettled threads.
     - Then write the text matching the verdict, translated, with bold UI labels and label names kept as is.

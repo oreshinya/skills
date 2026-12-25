@@ -64,7 +64,7 @@ jobs:
           persist-credentials: false
       - name: Fetch this workflow's repository at its commit
         run: git clone -q --depth 1 --revision ${{ job.workflow_sha }} https://github.com/${{ job.workflow_repository }} ${{ runner.temp }}/skills
-      - name: Let bubblewrap create user namespaces
+      - name: Prepare the runner for Claude Code's sandbox
         run: bash ${{ runner.temp }}/skills/.github/workflows/ore-review-bot/setup-sandbox.sh
       - id: schema
         run: echo "json=$(jq -c . ${{ runner.temp }}/skills/.github/workflows/ore-review-bot/schema.json)" >> "$GITHUB_OUTPUT"

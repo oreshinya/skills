@@ -10,6 +10,8 @@ on:
       language:
         type: string
         required: true
+      display-report:
+        type: boolean
     secrets:
       app-private-key:
         required: true
@@ -73,6 +75,7 @@ jobs:
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         with:
           settings: ${{ runner.temp }}/skills/.github/workflows/ore-review-bot/settings.json
+          display_report: ${{ inputs.display-report }}
           github_token: ${{ github.token }}
           anthropic_api_key: ${{ secrets.anthropic-api-key }}
           claude_code_oauth_token: ${{ secrets.claude-code-oauth-token }}

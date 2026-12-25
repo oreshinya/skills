@@ -1,18 +1,26 @@
 const LABELS = ['review:skip', 'review:must'];
+const LIMIT_MARKER = '<!-- ore-review-bot:limit -->';
 
 export default async ({ github, context, core }) => {
-  const { APP_SLUG, REVIEWERS } = process.env;
+  const { APP_SLUG, LIMIT_RESETS_AT, REVIEWERS } = process.env;
   const { number: pull_number, head: { sha }, base: { ref } } = context.payload.pull_request;
   const pull = { ...context.repo, pull_number };
-
-  const { verdict, body, comments, replies, resolveIds, unresolveIds, unsettledIds, dismissMessage } = JSON.parse(process.env.RESULT);
-  if (!LABELS.includes(verdict)) throw new Error(`Unknown verdict: ${verdict}`);
+  const issue = { ...context.repo, issue_number: pull_number };
 
   const { data: pr } = await github.rest.pulls.get(pull);
   if (pr.head.sha !== sha || pr.base.ref !== ref) {
     core.notice('The PR changed after the review. Skipping posting.');
     return;
   }
+
+  await deleteLimitComments(github, issue, APP_SLUG);
+  if (LIMIT_RESETS_AT) {
+    await createLimitComment(github, issue, LIMIT_RESETS_AT);
+    return;
+  }
+
+  const { verdict, body, comments, replies, resolveIds, unresolveIds, unsettledIds, dismissMessage } = JSON.parse(process.env.RESULT);
+  if (!LABELS.includes(verdict)) throw new Error(`Unknown verdict: ${verdict}`);
 
   const threadIds = [...new Set([...replies.map((r) => r.threadId), ...resolveIds, ...unresolveIds])];
   await assertOwnThreads(github, threadIds, pr.node_id, APP_SLUG);
@@ -36,7 +44,7 @@ export default async ({ github, context, core }) => {
   }
   await submitReview(github, pull, review.id, body, reviewEvent(verdict, comments, unsettledIds));
 
-  await setVerdictLabel(github, pull, verdict);
+  await setVerdictLabel(github, issue, verdict);
 
   if (verdict === 'review:must' && !othersEngaged(pr, reviews)) {
     const reviewer = pickReviewer(REVIEWERS, pr.user.login);
@@ -45,6 +53,21 @@ export default async ({ github, context, core }) => {
     }
   }
 };
+
+async function deleteLimitComments(github, issue, appSlug) {
+  const comments = await github.paginate(github.rest.issues.listComments, { ...issue, per_page: 100 });
+  for (const comment of comments) {
+    if (comment.user?.login === `${appSlug}[bot]` && comment.body.startsWith(LIMIT_MARKER)) {
+      await github.rest.issues.deleteComment({ owner: issue.owner, repo: issue.repo, comment_id: comment.id });
+    }
+  }
+}
+
+async function createLimitComment(github, issue, resetsAt) {
+  const body = `${LIMIT_MARKER}
+Claude hit its usage limit, so this PR was not reviewed. The limit resets at ${resetsAt}.`;
+  await github.rest.issues.createComment({ ...issue, body });
+}
 
 async function assertOwnThreads(github, threadIds, prId, appSlug) {
   for (let i = 0; i < threadIds.length; i += 100) {
@@ -122,8 +145,7 @@ async function submitReview(github, pull, reviewId, body, event) {
   await github.rest.pulls.submitReview({ ...pull, review_id: reviewId, body, event });
 }
 
-async function setVerdictLabel(github, pull, verdict) {
-  const issue = { owner: pull.owner, repo: pull.repo, issue_number: pull.pull_number };
+async function setVerdictLabel(github, issue, verdict) {
   const other = LABELS.find((l) => l !== verdict);
   try {
     await github.rest.issues.removeLabel({ ...issue, name: other });

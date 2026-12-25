@@ -53,6 +53,7 @@ jobs:
       pull-requests: read
     outputs:
       result: ${{ steps.claude.outputs.structured_output }}
+      limit-resets-at: ${{ steps.limit.outputs.resets-at }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -85,8 +86,21 @@ jobs:
             /ore-review-bot:ore-review-bot ${{ github.repository }}#${{ github.event.pull_request.number }}
             --bot "${{ needs.auth.outputs.slug }}[bot]"
             --language "${{ inputs.language }}"
+      - id: limit
+        name: Detect whether Claude hit its usage limit
+        if: failure() && steps.claude.outputs.execution_file
+        env:
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          jq -c '.[] | select(.type == "rate_limit_event" or .type == "result") | {type, rate_limit_info, is_error, api_error_status, api_error}' "$EXECUTION_FILE"
+          jq -r '
+            map(select(.type == "rate_limit_event")) | last | .rate_limit_info
+            | select(.status == "rejected" and .rateLimitType and (.isUsingOverage | not))
+            | "resets-at=" + (if .resetsAt then .resetsAt | strftime("%Y-%m-%d %H:%M UTC") else "an unknown time" end)
+          ' "$EXECUTION_FILE" >> "$GITHUB_OUTPUT"
   post:
     needs: review
+    if: ${{ !cancelled() && (needs.review.result == 'success' || needs.review.outputs.limit-resets-at) }}
     concurrency:
       group: ore-review-bot-${{ github.event.pull_request.number }}
       cancel-in-progress: false
@@ -106,6 +120,7 @@ jobs:
       - uses: actions/github-script@v9
         env:
           RESULT: ${{ needs.review.outputs.result }}
+          LIMIT_RESETS_AT: ${{ needs.review.outputs.limit-resets-at }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
           REVIEWERS: ${{ inputs.reviewers }}
         with:
